@@ -528,6 +528,29 @@ body.intro{overflow:hidden}
 /* hold the home-page glides until the intro opens */
 body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* ===== Data -> Insight theme: hero flow strip + pipeline signal rail ===== */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 20px;font-family:var(--mono);font-size:12px}
+.flow i{font-style:normal;color:#3a4a43}
+.flow .fn{--c:#34d399;padding:4px 10px;border-radius:999px;border:1px solid #25332d;color:#93a39b;background:rgba(14,19,17,.6);animation:fnLit 4.8s infinite}
+.flow .fn:nth-of-type(2){animation-delay:1.2s;--c:#6ee7b7}.flow .fn:nth-of-type(3){animation-delay:2.4s;--c:#5eead4}
+.flow .fn:nth-of-type(4){animation-delay:3.6s;--c:#f5c56b}
+@keyframes fnLit{0%,25%,100%{color:#93a39b;border-color:#25332d;box-shadow:none}
+  6%,18%{color:var(--c);border-color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}}
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:28px;transition:opacity .6s}
+body.intro .rail{opacity:0}
+.rail-line{position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#18211d;border-radius:2px;overflow:hidden}
+.rail-line i{display:block;width:100%;height:0;background:linear-gradient(#34d399,#5eead4,#f5c56b);box-shadow:0 0 10px rgba(52,211,153,.6)}
+.rail a{position:relative;display:block;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #2c3b35;transition:background .3s,border-color .3s,box-shadow .3s}
+.rail a b{position:absolute;right:22px;top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;white-space:nowrap;
+  font:500 11px var(--mono);color:#a7f3d0;background:rgba(8,11,10,.9);border:1px solid #25332d;padding:3px 9px;border-radius:999px;transition:opacity .3s,transform .4s var(--glide)}
+.rail a:hover b,.rail a:focus-visible b,.rail a.flash b{opacity:1;transform:translate(0,-50%)}
+.rail a.past{border-color:#34d399;background:#34d399}
+.rail a.on{border-color:#5eead4;background:#5eead4;box-shadow:0 0 0 5px rgba(94,234,212,.14),0 0 16px rgba(94,234,212,.6)}
+.rail a:last-of-type.on{border-color:#f5c56b;background:#f5c56b;box-shadow:0 0 0 5px rgba(245,197,107,.14),0 0 16px rgba(245,197,107,.6)}
+.rail a:last-of-type b{color:#f5c56b}
+@media(max-width:1100px){.rail{display:none}}
+@media(prefers-reduced-motion:reduce){.flow .fn{animation:none}}
 </style>
 <noscript><style>#splash{display:none}body.intro{overflow:auto}</style></noscript>
 </head>
@@ -535,9 +558,9 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 <div id="splash" aria-hidden="true">
   <div class="sp-panel sp-top"></div><div class="sp-panel sp-bot"></div>
   <div class="sp-inner">
-    <div class="sp-chip">✦ akshara.dev</div>
+    <div class="sp-chip">▸ pipeline.run(&quot;akshara&quot;)</div>
     <div class="sp-title"><span id="spType"></span><i class="sp-cur"></i></div>
-    <div class="sp-sub">GenAI · Full-Stack · AI/ML</div>
+    <div class="sp-sub" id="spStage">raw data → insight</div>
     <div class="sp-bar"><i></i></div>
     <button class="sp-skip" type="button" id="spSkip">Enter ↵</button>
   </div>
@@ -546,6 +569,10 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 <div class="grain" aria-hidden="true"></div>
 <div id="glow" aria-hidden="true"></div>
 <div id="progress" aria-hidden="true"></div>
+<div class="rail" role="navigation" aria-label="Pipeline stages"><span class="rail-line" aria-hidden="true"><i id="railFill"></i></span>
+  <a href="#about"><b>01 · ingest</b></a><a href="#experience"><b>02 · label</b></a><a href="#education"><b>03 · train</b></a>
+  <a href="#skills"><b>04 · features</b></a><a href="#projects"><b>05 · model</b></a><a href="#contact"><b>06 · insight</b></a>
+</div>
 <button id="toTop" aria-label="Back to top">↑</button>
 
 <nav>
@@ -570,7 +597,8 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
         <span class="badge"><span class="dot"></span>Open to research &amp; internships</span>
         <h1>Hi, I'm <span class="hl">Akshara</span></h1>
         <div class="role role-static">GenAI Software Engineer — Full Stack Engineer — AI/ML Specialist</div>
-        <p class="intro">Second-year B.Tech CSE student at VIT Bhopal, building machine-learning systems that understand human behaviour — gaze, posture, engagement and group dynamics — and figuring out how to train them when expert labels are scarce.</p>
+        <div class="flow" aria-label="raw data, then labels, then models, then insight"><span class="fn">raw data</span><i>→</i><span class="fn">labels</span><i>→</i><span class="fn">models</span><i>→</i><span class="fn">insight</span></div>
+        <p class="intro">Second-year B.Tech CSE student at VIT Bhopal. I turn messy, real-world data — shop-floor knowledge, gaze, posture, engagement and group dynamics — into labelled datasets and machine-learning models that give real insight, especially when expert labels are scarce.</p>
         <div class="ctas">
           <a href="#projects" class="btn primary">View My Work →</a>
           <a href="#contact" class="btn">Get in Touch</a>
@@ -605,8 +633,8 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 <main>
 <section id="about">
   <div class="wrap">
-    <div class="eyebrow">01 <span>/ about</span></div>
-    <h2 class="reveal">Teaching machines to read people.</h2>
+    <div class="eyebrow">01 <span>/ ingest</span></div>
+    <h2 class="reveal">Turning raw data into insight.</h2>
     <div class="about-grid">
       <div class="reveal">
         <p>I'm a second-year <strong>B.Tech Computer Science</strong> student at <strong>VIT Bhopal University</strong>, interested in how machines can understand human behaviour.</p>
@@ -633,7 +661,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <section id="experience">
   <div class="wrap">
-    <div class="eyebrow">02 <span>/ deploy history</span></div>
+    <div class="eyebrow">02 <span>/ label</span></div>
     <h2 class="reveal">Experience</h2>
     <div class="timeline">
       <article class="entry reveal">
@@ -658,7 +686,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <section id="education">
   <div class="wrap">
-    <div class="eyebrow">03 <span>/ training data</span></div>
+    <div class="eyebrow">03 <span>/ train</span></div>
     <h2 class="reveal">Education</h2>
     <div class="timeline">
       <article class="entry reveal">
@@ -679,7 +707,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <section id="skills">
   <div class="wrap">
-    <div class="eyebrow">04 <span>/ the stack</span></div>
+    <div class="eyebrow">04 <span>/ features</span></div>
     <h2 class="reveal">Skills</h2>
     <div class="skills-grid" id="skillsGrid"></div>
     <div class="langs">
@@ -705,7 +733,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <section id="projects">
   <div class="wrap">
-    <div class="eyebrow">05 <span>/ shipped</span></div>
+    <div class="eyebrow">05 <span>/ model</span></div>
     <h2 class="reveal">Featured Projects</h2>
     <div class="projects">
 
@@ -790,7 +818,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <section id="contact">
   <div class="wrap">
-    <div class="eyebrow">06 <span>/ open a channel</span></div>
+    <div class="eyebrow">06 <span>/ insight</span></div>
     <h2 class="reveal">Get in Touch</h2>
     <div class="contact-grid">
       <div class="contact-info reveal">
@@ -817,7 +845,7 @@ body.intro nav,body.intro .hero-grid>div>*,body.intro .cvbot{animation-play-stat
 
 <footer>
   <div class="wrap foot">
-    <span>Built by Akshara Sharma — <span id="yr"></span></span>
+    <span>Built by Akshara Sharma · data in, insight out — <span id="yr"></span></span>
     <a href="#hero">↑ back to top</a>
   </div>
 </footer>
@@ -837,6 +865,8 @@ let introResolve;const introDone=new Promise(r=>introResolve=r);
   (function type(){out.textContent=name.slice(0,++i);if(i<name.length)setTimeout(type,70);})();
   document.getElementById('spSkip').onclick=open;
   ['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,open,{passive:true}));
+  const stages=['ingesting raw data…','labelling…','training…','insight ready ✓'],stEl=document.getElementById('spStage');
+  stages.forEach((t,k)=>setTimeout(()=>{if(!gone)stEl.textContent=t;},350+k*560));
   setTimeout(open,2600);
 })();
 
@@ -1010,9 +1040,9 @@ botIO.observe(botBody);
 const prompts={about:'who is akshara, in three lines?',experience:'summarise her industry experience',education:'where does she study?',
   skills:'list her stack, grouped by area',projects:"show me what she's built",contact:'how do I reach her?'};
 document.querySelectorAll('main section').forEach(s=>{const eb=s.querySelector('.eyebrow');if(!eb||!prompts[s.id])return;
-  const num=eb.firstChild.textContent.trim();
+  const num=eb.firstChild.textContent.trim(),stg=(eb.querySelector('span')||{}).textContent||'';
   eb.className='prompt-pill';eb.dataset.text=prompts[s.id];
-  eb.innerHTML=`<span class="pn">${num}</span><span class="pi">✦</span><span class="pt"></span><span class="pc"></span>`;});
+  eb.innerHTML=`<span class="pn">${num} ${stg.replace('/','·').trim()}</span><span class="pi">✦</span><span class="pt"></span><span class="pc"></span>`;});
 const pio=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;pio.unobserve(e.target);
   const p=e.target;p.classList.add('pop');await sleep(350);await typeInto(p.querySelector('.pt'),p.dataset.text,reduce?0:38);p.classList.add('done');}),{threshold:.6});
 document.querySelectorAll('.prompt-pill').forEach(p=>pio.observe(p));
@@ -1037,6 +1067,20 @@ if(!reduce){
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
   addEventListener('resize',onScroll);onScroll();
 }
+
+// pipeline rail: lights each stage as its section passes, the signal line fills between stages
+(function(){const rail=document.querySelector('.rail');if(!rail)return;
+  const links=[...rail.querySelectorAll('a')],fill=document.getElementById('railFill'),secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  let cur=-2,t,tick=false;
+  function upd(){tick=false;const mid=innerHeight*.45,tops=secs.map(s=>s.getBoundingClientRect().top);let idx=-1;
+    tops.forEach((tp,i)=>{if(tp<mid)idx=i;});const n=links.length;let v=0;
+    if(idx>=n-1||innerHeight+scrollY>=document.documentElement.scrollHeight-4){idx=n-1;v=1;}
+    else if(idx>=0){v=(idx+Math.min(Math.max((mid-tops[idx])/(tops[idx+1]-tops[idx]),0),1))/(n-1);}
+    fill.style.height=(v*100)+'%';
+    links.forEach((a,i)=>{a.classList.toggle('past',i<idx);a.classList.toggle('on',i===idx);});
+    if(idx!==cur){cur=idx;links.forEach(a=>a.classList.remove('flash'));clearTimeout(t);
+      if(idx>=0){links[idx].classList.add('flash');t=setTimeout(()=>links[idx].classList.remove('flash'),1600);}}}
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd);}},{passive:true});addEventListener('resize',upd);upd();})();
 
 // reveal + counters + bars
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');
