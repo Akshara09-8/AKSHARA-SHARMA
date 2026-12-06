@@ -409,6 +409,67 @@ section h2{display:table}
 .bot-input:focus-within{border-color:#b9a7f5;box-shadow:0 0 0 3px rgba(185,167,245,.15)}
 .bot-input .send{border:none;cursor:pointer;transition:transform .2s}
 .bot-input .send:hover{transform:scale(1.1)}
+
+/* ===== Home page (Figma: "Home — Desktop 1440") ===== */
+:root{--glide:cubic-bezier(.22,1,.36,1)}
+@keyframes glideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes glideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes glideUpSm{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes glideFromRight{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes glideInR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes glideInL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+nav{animation:glideDown .6s var(--glide) both}
+#hero{padding:72px 0 40px}
+.hero-grid{grid-template-columns:1fr 560px;gap:64px}
+.hero-grid>div>*{animation:glideUp .9s var(--glide) both}
+.hero-grid>div>*:nth-child(1){animation-delay:.05s}.hero-grid>div>*:nth-child(2){animation-delay:.17s}
+.hero-grid>div>*:nth-child(3){animation-delay:.29s}.hero-grid>div>*:nth-child(4){animation-delay:.41s}
+.hero-grid>div>*:nth-child(5){animation-delay:.53s}.hero-grid>div>*:nth-child(6){animation-delay:.65s}
+#hero>.wrap{max-width:1280px}
+#hero h1{font-size:clamp(46px,6vw,78px);white-space:nowrap;letter-spacing:-.03em;line-height:1;margin:6px 0 2px}
+h1 .hl{background:linear-gradient(90deg,#9fb4f5,#e8a0bf,#b9a7f5,#9fb4f5);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 8s linear infinite}
+.role-static{color:#f3c3a8;font-size:15px;margin:14px 0 18px;min-height:0}
+#hero .intro{font-size:18px;line-height:1.6;max-width:560px}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:8px}
+.facts b{display:block;font-family:var(--display);font-size:22px;color:#b9a7f5;line-height:1.3}
+.facts span{font-size:13px;color:var(--muted)}
+
+.cvbot{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 30px 80px rgba(185,167,245,.14);animation:glideFromRight 1s var(--glide) .3s both}
+.cvbot .chat-head{display:flex;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.cvbot .avatar{width:42px;height:42px;border-radius:12px;margin:0;flex:none;font-size:18px;background:linear-gradient(135deg,#9fb4f5,#e8a0bf);animation:none;color:#0a0a0a}
+.cvbot h3{font-family:var(--mono);font-size:15px}
+.cvbot .sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.cv-body{height:360px;overflow-y:auto;padding:20px 20px 12px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:#262626 transparent}
+.cv-body .msg:first-child{margin-top:auto}
+.msg.user{animation:glideInR .5s var(--glide) both}
+.msg.ai{animation:glideInL .5s var(--glide) both}
+.msg.ai::before{content:none}
+.cv-body .msg.ai{max-width:100%;background:#1c1c1c;border:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.cv-title{font-family:var(--display);font-weight:700;color:var(--text);font-size:15px;margin-bottom:6px}
+.cv-body ul{list-style:none;display:grid;gap:8px}
+.cv-body li{position:relative;padding-left:18px;line-height:1.5;animation:glideUpSm .45s var(--glide) both}
+.cv-body li::before{content:"▸";position:absolute;left:0;color:#e8a0bf}
+.cv-chips-wrap{padding:4px 20px 12px}
+.cv-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.cv-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cv-chip{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text);background:#1c1c1c;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;
+  transition:transform .3s var(--glide),border-color .3s,background .3s,color .3s;animation:glideUpSm .6s var(--glide) both}
+.cv-chip::before{content:"✦ ";color:#f3c3a8}
+.cv-chip:hover{transform:translateY(-2px);border-color:#b9a7f5}
+.cv-chip.active{background:linear-gradient(90deg,#e8a0bf,#b9a7f5);color:#0a0a0a;border-color:transparent}
+.cv-chip.active::before{color:#0a0a0a}
+.cv-chips .cv-chip:nth-child(2){animation-delay:.06s}.cv-chips .cv-chip:nth-child(3){animation-delay:.12s}
+.cv-chips .cv-chip:nth-child(4){animation-delay:.18s}.cv-chips .cv-chip:nth-child(5){animation-delay:.24s}.cv-chips .cv-chip:nth-child(6){animation-delay:.3s}
+.cv-input{margin:0 20px 20px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-family:var(--mono)}
+.cv-input:focus-within{border-color:#b9a7f5;box-shadow:0 0 0 3px rgba(185,167,245,.15)}
+.cv-input .spark{color:#f3c3a8}
+.cv-input input{flex:1;min-width:0;background:none;border:none;padding:0;color:var(--text);font-family:var(--mono);font-size:13px;box-shadow:none!important}
+.cv-input .send{width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#e8a0bf,#b9a7f5);color:#0a0a0a;transition:transform .2s}
+.cv-input .send:hover{transform:scale(1.08)}
+@media(max-width:1060px){.hero-grid{grid-template-columns:1fr}.cvbot{max-width:640px;width:100%}}
+@media(max-width:600px){.cv-body{height:320px}#hero{padding-top:48px}}
+@media (prefers-reduced-motion:reduce){nav,.hero-grid>div>*,.cvbot,.msg,.cv-body li,.cv-chip{animation:none!important}}
 </style>
 </head>
 <body>
@@ -438,44 +499,36 @@ section h2{display:table}
     <div class="hero-grid">
       <div>
         <span class="badge"><span class="dot"></span>Open to research &amp; internships</span>
-        <h1>Hi, I'm <span class="hl">Akshara</span> <span class="wave">👋</span></h1>
-        <div class="loc"><b>&gt;</b> Bhopal, India · B.Tech CSE @ VIT</div>
-        <div class="role"><span id="typed"></span><span class="cur">&nbsp;</span></div>
-        <p class="intro">I build machine-learning systems that try to understand human behaviour — gaze, posture, engagement and group dynamics — and I care about how to train them when expert labels are scarce.</p>
+        <h1>Hi, I'm <span class="hl">Akshara</span></h1>
+        <div class="role role-static">GenAI Software Engineer — Full Stack Engineer — AI/ML Specialist</div>
+        <p class="intro">Second-year B.Tech CSE student at VIT Bhopal, building machine-learning systems that understand human behaviour — gaze, posture, engagement and group dynamics — and figuring out how to train them when expert labels are scarce.</p>
         <div class="ctas">
           <a href="#projects" class="btn primary">View My Work →</a>
           <a href="#contact" class="btn">Get in Touch</a>
           <a href="resume.pdf" class="btn" target="_blank">Resume ↓</a>
         </div>
-        <div class="textlinks">
-          <a href="https://github.com/Akshara09-8" target="_blank" rel="noopener">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/akshara-s-024117335/" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a href="mailto:akshara.sharma0908@gmail.com">Email ↗</a>
+        <div class="facts">
+          <div><b>Siemens</b><span>AI/ML Intern 2026</span></div>
+          <div><b>VIT Bhopal</b><span>B.Tech CSE · 2029</span></div>
+          <div><b>3</b><span>ML &amp; web projects</span></div>
         </div>
       </div>
-      <aside class="profile chat reveal" aria-label="Ask about Akshara">
+      <aside class="cvbot card-fx" id="cvbot" aria-label="Chatbot that answers from Akshara's CV">
         <div class="chat-head">
-          <!-- To use a photo: replace "AS" with <img src="profile.jpg" alt="Akshara Sharma"> -->
-          <div class="avatar">AS</div>
-          <div><h3>ask-akshara</h3><div class="sub"><span class="online"></span>online · GenAI · Full-Stack · AI/ML</div></div>
+          <div class="avatar bot-av">✦</div>
+          <div><h3>akshara-bot</h3><div class="sub"><span class="online"></span>online · answers straight from Akshara’s CV</div></div>
         </div>
-        <div class="chat-body" id="chatBody" aria-live="polite"></div>
-        <div class="chat-input"><span class="spark">✦</span><span id="chatTyping" class="ph">Ask anything about Akshara…</span><span class="send">↑</span></div>
-        <div class="chips chat-chips">
-          <span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="">Python</span>
-          <span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" alt="">PyTorch</span>
-          <span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/opencv/opencv-original.svg" alt="">OpenCV</span>
-          <span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" alt="" style="filter:invert(1)">Next.js</span>
-          <span class="chip"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" alt="">TypeScript</span>
+        <div class="cv-body" id="cvBody" aria-live="polite"></div>
+        <div class="cv-chips-wrap">
+          <div class="cv-label">ASK ABOUT A CV SECTION</div>
+          <div class="cv-chips" id="cvChips"></div>
         </div>
+        <form class="cv-input" id="cvForm" autocomplete="off">
+          <span class="spark">✦</span>
+          <input id="cvQ" aria-label="Ask a question" placeholder="Pick a heading or type a question…">
+          <button class="send" type="submit" aria-label="Send">↑</button>
+        </form>
       </aside>
-    </div>
-
-    <div class="stats">
-      <div class="stat reveal"><b data-count="3">0</b><span>ML &amp; full-stack projects built</span></div>
-      <div class="stat reveal"><b data-count="5" data-suffix="%">0</b><span>of clips selected for labelling via active learning</span></div>
-      <div class="stat reveal"><b>Siemens</b><span>AI/ML Internship, 2026</span></div>
-      <div class="stat reveal"><b data-count="3">0</b><span>Spoken languages — EN · FR · DE</span></div>
     </div>
   </div>
   <div class="marquee"><div class="track" id="track1"></div></div>
@@ -714,14 +767,6 @@ fill('track1',['AI / ML','Computer Vision','Active Learning','Behaviour Analysis
 fill('track2',['Open to Research','Get in Touch','Internships 2027']);
 document.getElementById('yr').textContent=new Date().getFullYear();
 
-// typed roles
-const roles=['GenAI Software Engineer','Full-Stack Engineer','AI/ML Specialist'];
-let ri=0,ci=0,del=false;const el=document.getElementById('typed');
-(function tick(){const w=roles[ri];el.textContent=w.slice(0,ci);
-  if(!del&&ci<w.length){ci++;setTimeout(tick,70)}
-  else if(!del){del=true;setTimeout(tick,1600)}
-  else if(ci>0){ci--;setTimeout(tick,35)}
-  else{del=false;ri=(ri+1)%roles.length;setTimeout(tick,300)}})();
 
 // skills
 const DI='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/';
@@ -787,31 +832,60 @@ document.querySelectorAll('main section').forEach(s=>navIO.observe(s));
 // ===== AI prompts popping =====
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// hero chat: question typed into input -> pops as bubble -> AI types reply
-const convo=[
- ['who is akshara?','A 2nd-year CSE student at VIT Bhopal, teaching machines to read human behaviour ✦'],
- ["what's ActiveLabel?",'An active-learning pipeline that finds the 5% of video clips most worth labelling.'],
- ['where has she worked?','AI/ML intern at Siemens — turning shop-floor know-how into clean, labelled data.'],
- ['what is she learning now?','Vision-language models — AI that reads images and text together.'],
- ['is she open to work?','Yes! Research roles & internships → scroll down to say hi 💌'],
-];
-const chatBody=document.getElementById('chatBody'),chatTyping=document.getElementById('chatTyping');
-function bubble(cls,html){const b=document.createElement('div');b.className='msg '+cls;b.innerHTML=html;chatBody.appendChild(b);
-  while(chatBody.children.length>4){const old=chatBody.firstElementChild;old.remove();}
-  return b;}
 async function typeInto(el,text,speed){for(let i=1;i<=text.length;i++){el.textContent=text.slice(0,i);await sleep(speed);}}
-(async function runChat(){
-  await sleep(900);
-  for(let n=0;;n=(n+1)%convo.length){
-    const [q,a]=convo[n];
-    chatTyping.classList.remove('ph');await typeInto(chatTyping,q,reduce?0:55);await sleep(350);
-    chatTyping.textContent='Ask anything about Akshara…';chatTyping.classList.add('ph');
-    bubble('user',q);await sleep(500);
-    const ai=bubble('ai','<span class="dots"><i></i><i></i><i></i></span>');await sleep(reduce?0:1100);
-    ai.innerHTML='<span class="txt"></span>';await typeInto(ai.firstChild,a,reduce?0:22);
-    await sleep(2400);
-  }
-})();
+
+// ===== home chatbot: CV headings are the prompts, CV points are the replies =====
+const CV={
+ 'Summary':{t:null,p:[
+  'Second-year B.Tech student in Computer Science and Engineering at VIT Bhopal University.',
+  'Interested in how machines can understand human behaviour.',
+  'Works mainly in Python; built ACTIVELABEL to train behaviour-recognition models when expert labels are limited.',
+  'Currently learning about AI models that combine images and language.',
+  'Keen to contribute to research on data annotation and on teaching machines to read social and nonverbal cues.']},
+ 'Key Skills':{t:null,p:[
+  'Machine Learning & Vision — ML, Deep Learning, Active Learning, Computer Vision, Gaze & Body-Orientation Estimation, PyTorch, Scikit-learn, OpenCV, MediaPipe',
+  'Behaviour & Video Analysis — Video Data Processing, Behaviour Annotation, Multi-Person Interaction Analysis, DAiSEE, AMI Meeting Corpus',
+  'Data & Experimentation — NumPy, Pandas, Matplotlib, Jupyter, Data Pipelines, Model Evaluation, Git',
+  'Web Development — Next.js, React, Node.js, TypeScript, PostgreSQL, Prisma, REST APIs',
+  'Languages — Python, TypeScript, JavaScript, C++, Java']},
+ 'Experience':{t:'AI/ML Intern · Siemens Ltd., Nashik · May–Jul 2026',p:[
+  'Worked closely with the production team on assembly processes, analysing operator workflows to find where errors and process variation came in.',
+  'Turned unwritten shop-floor knowledge into structured data by documenting process steps, defects and deviations with engineers and operators.',
+  'Helped define defect categories and inspection criteria, gaining hands-on experience with expert-defined annotation and consistent labels.',
+  'Spotted quality and bottleneck issues suited to data-driven, vision-based automation, while working under industrial data-confidentiality rules.']},
+ 'Project Experience':{t:null,p:[
+  'ActiveLabel — an active-learning pipeline comparing random, uncertainty- and diversity-based sampling to find the most informative 5% of video clips to label (Python, PyTorch, Scikit-learn, DAiSEE).',
+  'Group Dynamics — multi-person behaviour analysis using gaze direction and body orientation to spot dominant speakers and disengaged participants (OpenCV, MediaPipe, AMI Meeting Corpus).',
+  'BulkFlight — a group-booking marketplace that gathers 30–40 passengers on the same route and date to negotiate bulk fares (Next.js, Node.js, TypeScript, PostgreSQL, Prisma).']},
+ 'Education':{t:'Vellore Institute of Technology · Bhopal',p:[
+  'Bachelor of Technology in Computer Science Engineering, Jun 2025 – Jul 2029.',
+  'CGPA: 7.56 / 10.0',
+  'Courses: Data Structures, Analysis of Algorithms, Artificial Intelligence, Machine Learning.']},
+ 'Languages':{t:null,p:['English — Fluent','French — Intermediate','German — Basic']},
+};
+const cvBody=document.getElementById('cvBody'),cvChips=document.getElementById('cvChips'),cvQ=document.getElementById('cvQ');
+let cvBusy=false;
+function cvMsg(cls){const m=document.createElement('div');m.className='msg '+cls;cvBody.appendChild(m);cvBody.scrollTo({top:cvBody.scrollHeight,behavior:reduce?'auto':'smooth'});return m;}
+async function cvReply(title,points,plain){
+  const ai=cvMsg('ai');ai.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+  await sleep(reduce?0:750);ai.innerHTML='';
+  if(plain){ai.textContent=plain;}
+  else{ if(title){const h=document.createElement('div');h.className='cv-title';h.textContent=title;ai.appendChild(h);}
+    const ul=document.createElement('ul');ai.appendChild(ul);
+    for(const [i,p] of points.entries()){const li=document.createElement('li');li.textContent=p;li.style.animationDelay=(i*80)+'ms';ul.appendChild(li);} }
+  cvBody.scrollTo({top:cvBody.scrollHeight,behavior:reduce?'auto':'smooth'});
+}
+async function cvAsk(q){q=q.trim();if(!q||cvBusy)return;cvBusy=true;cvQ.value='';
+  const head=Object.keys(CV).find(h=>h.toLowerCase()===q.toLowerCase())||Object.keys(CV).find(h=>q.toLowerCase().includes(h.toLowerCase()));
+  cvChips.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===head));
+  const u=cvMsg('user');u.textContent=q;await sleep(350);
+  if(head)await cvReply(CV[head].t,CV[head].p);else await cvReply(null,null,answer(q));
+  cvBusy=false;}
+cvChips.innerHTML=Object.keys(CV).map(h=>`<button type="button" class="cv-chip">${h}</button>`).join('');
+cvChips.querySelectorAll('button').forEach(b=>b.onclick=()=>cvAsk(b.textContent));
+document.getElementById('cvForm').onsubmit=e=>{e.preventDefault();cvAsk(cvQ.value);};
+(async()=>{await sleep(reduce?0:1300);await cvReply(null,null,"Hi! I'm akshara-bot ✦ Tap a heading from Akshara's CV below and I'll answer with the points.");
+  await sleep(reduce?0:900);if(!cvBody.querySelector('.msg.user'))cvAsk('Summary');})();
 
 // ===== interactive akshara-bot (answers from the CV) =====
 const KB=[
@@ -863,16 +937,6 @@ const pio=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting
   const p=e.target;p.classList.add('pop');await sleep(350);await typeInto(p.querySelector('.pt'),p.dataset.text,reduce?0:38);p.classList.add('done');}),{threshold:.6});
 document.querySelectorAll('.prompt-pill').forEach(p=>pio.observe(p));
 
-// floating prompt chips that pop around the hero (wide screens only)
-const floaters=['label only the 5% that matter','who is dominating this meeting?','estimate gaze direction','is this student engaged?',
-  'find the disengaged participant','group 40 flyers, one bulk fare','turn shop-floor notes into data','detect body orientation'];
-const hero=document.getElementById('hero');
-if(!reduce&&matchMedia('(min-width:1200px)').matches){
-  const zones=[[2,14],[2,48],[80,8],[84,46],[4,72],[78,70]];let fi=0,zi=0;
-  setInterval(()=>{const f=document.createElement('div');f.className='floater';f.textContent='✦ '+floaters[fi++%floaters.length];
-    const z=zones[zi++%zones.length];f.style.left=(z[0]+Math.random()*3)+'%';f.style.top=(z[1]+Math.random()*6)+'%';
-    hero.appendChild(f);setTimeout(()=>f.remove(),6200);},1700);
-}
 
 // reveal + counters + bars
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add('in');
