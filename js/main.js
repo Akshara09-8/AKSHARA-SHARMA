@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { CASES } from './cases.js';
 import { drawScreen } from './screens.js';
+import { buildFigure } from './figure.js';
+import { RoomEnvironment } from '../vendor/addons/RoomEnvironment.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -15,9 +17,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const VOID = new THREE.Color(0x0b1236), HORIZON = new THREE.Color(0x111a2a);
+const VOID = new THREE.Color(0x030305), HORIZON = new THREE.Color(0x0c1018);
 scene.background = VOID.clone();
 scene.fog = new THREE.Fog(VOID.clone(), 16, 170);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 1200);
@@ -49,7 +52,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.Shad
 scene.add(sky);
 
 // ================= ground plain + stone mountains =================
-const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 72), new THREE.MeshStandardMaterial({ color: 0x0c1016, roughness: 1, metalness: 0 }));
+const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 72), new THREE.MeshStandardMaterial({ color: 0x08090c, roughness: 1, metalness: 0 }));
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
@@ -107,8 +110,8 @@ const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(60, 96), new THREE.Sha
   fragmentShader: `
     varying vec2 vP; uniform float uOpacity;
     void main(){ float d = length(vP);
-      vec3 inner = vec3(.12,.16,.40), mid = vec3(.10,.14,.36), edge = vec3(.043,.07,.21);
-      vec3 c = mix(inner, mid, smoothstep(0., 9., d)); c = mix(c, edge, smoothstep(9., 30., d));
+      vec3 inner = vec3(.045,.06,.15), mid = vec3(.022,.028,.065), edge = vec3(.012,.012,.02);
+      vec3 c = mix(inner, mid, smoothstep(0., 7., d)); c = mix(c, edge, smoothstep(7., 22., d));
       gl_FragColor = vec4(c, uOpacity * (1. - smoothstep(40., 60., d))); }`
 }));
 floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .005; scene.add(floorGlow);
@@ -138,27 +141,15 @@ const dust = (() => {
 })();
 scene.add(dust);
 
-// ================= the figure (built from simple shapes, animated in code) =================
-const fig = new THREE.Group(); scene.add(fig);
-const skin = new THREE.MeshStandardMaterial({ color: 0x4a5366, roughness: .45, metalness: .2 });
-const cloth = new THREE.MeshStandardMaterial({ color: 0x2c3342, roughness: .7, metalness: .1 });
-const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 8, 20), m);
-const add = (parent, mesh, x, y, z, rz = 0, rx = 0) => { mesh.position.set(x, y, z); mesh.rotation.z = rz; mesh.rotation.x = rx; parent.add(mesh); return mesh; };
-[-1, 1].forEach(s => { add(fig, cap(.078, .5, cloth), s * .1, .46, 0, s * .03);       // legs
-  add(fig, cap(.07, .08, cloth), s * .1, .06, .04, 0, Math.PI / 2); });              // feet
-add(fig, cap(.16, .12, cloth), 0, .95, 0, Math.PI / 2).scale.set(1, 1, .8);          // hips
-const chest = new THREE.Group(); chest.position.y = 1.05; fig.add(chest);
-{ const prof = [[.0,-.12],[.13,-.12],[.15,-.05],[.135,.05],[.15,.16],[.19,.3],[.2,.36],[.16,.42],[.06,.45],[0,.45]].map(([x, y]) => new THREE.Vector2(x, y));
-  add(chest, new THREE.Mesh(new THREE.LatheGeometry(prof, 40), cloth), 0, 0, 0).scale.set(1.08, 1, .7); }       // torso
-const shoulders = new THREE.Group(); shoulders.position.y = .38; chest.add(shoulders);
-[-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * .24, 0, 0); arm.rotation.z = s * .1; shoulders.add(arm);
-  add(arm, cap(.058, .26, cloth), 0, -.17, 0); const fore = new THREE.Group(); fore.position.y = -.33; fore.rotation.x = -.08; arm.add(fore);
-  add(fore, cap(.05, .24, skin), 0, -.15, 0); add(fore, new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), skin), 0, -.32, .01); });
-add(shoulders, new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, .1, 16), skin), 0, .06, 0);
-const head = new THREE.Group(); head.position.y = .17; shoulders.add(head);
-add(head, new THREE.Mesh(new THREE.SphereGeometry(.105, 32, 24), skin), 0, .08, 0).scale.set(.92, 1.12, 1);
-add(head, new THREE.Mesh(new THREE.SphereGeometry(.112, 32, 16, 0, Math.PI * 2, 0, Math.PI * .55), cloth), 0, .1, -.012).scale.set(.98, 1.1, 1.06); // hair
-const tail = add(head, cap(.05, .16, cloth), 0, .02, -.1, 0, .25); // ponytail
+// ================= the figure =================
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const figure = buildFigure(envTex);
+scene.add(figure.group);
+// soft key light from above and in front; the only light that casts shadows
+const key = new THREE.SpotLight(0xfff1e6, 0, 14, .42, .85, 1.2);
+key.position.set(2.2, 6.5, 2.6); key.target.position.set(0, .8, 0); scene.add(key, key.target);
+key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.camera.near = 3; key.shadow.camera.far = 12; key.shadow.bias = -.0004; key.shadow.radius = 4;
+ground.receiveShadow = true;
 
 // ================= the rings of screens =================
 // two tightly packed rings, stacked like a stadium; each ring's screens nearly touch
@@ -227,11 +218,11 @@ function placeCamera(p){
   const s = ease(clamp(p / .92, 0, 1));
   const elev = THREE.MathUtils.degToRad(lerp(89.4, 7, s));
   const az = lerp(0, .78, s);
-  const endR = W < H ? 3.0 : 2.75;
+  const endR = W < H ? 3.6 : 3.4;
   const r = Math.exp(lerp(Math.log(topH), Math.log(endR), s));
   // at the end the figure sits to one side and the view opens onto the far rings and the mountain
   const side = smooth(.35, 1, s) * (W < H ? .35 : .8);
-  target.set(Math.cos(az) * side, lerp(0, 1.55, smooth(0, 1, s)), -Math.sin(az) * side);
+  target.set(Math.cos(az) * side, lerp(0, 1.2, smooth(0, 1, s)), -Math.sin(az) * side);
   camPos.set(Math.sin(az) * Math.cos(elev) * r, Math.sin(elev) * r, Math.cos(az) * Math.cos(elev) * r).add(target);
   camera.position.copy(camPos);
   camera.lookAt(target);
@@ -361,9 +352,9 @@ function frame(){
   sky.material.uniforms.uReveal.value = reveal; sky.material.uniforms.uTime.value = t;
   sky.position.copy(camera.position);
   scene.fog.color.copy(VOID).lerp(HORIZON, reveal); scene.background.copy(scene.fog.color);
-  hemi.intensity = lerp(.12, .7, reveal); rim.intensity = lerp(1.2, 5, reveal); rim2.intensity = 2.2 * reveal; fillLight.intensity = lerp(.25, .9, reveal);
+  hemi.intensity = lerp(.1, .28, reveal); rim.intensity = lerp(1.2, 3, reveal); rim2.intensity = 2.2 * reveal; fillLight.intensity = lerp(.25, .9, reveal); key.intensity = lerp(18, 26, reveal);
   top.intensity = lerp(2.5, 1.5, reveal);
-  ripples.material.uniforms.uTime.value = t; ripples.material.uniforms.uOpacity.value = lerp(1, .35, reveal);
+  ripples.material.uniforms.uTime.value = t; ripples.material.uniforms.uOpacity.value = lerp(1, .18, reveal);
   dust.material.opacity = .55 * reveal; dust.rotation.y = t * .012; dust.position.y = Math.sin(t * .15) * .4;
   hero.style.opacity = String(1 - smooth(0, .12, progS)); hint.style.opacity = String(1 - smooth(0, .05, progS));
   heroLinks.style.opacity = hero.style.opacity;
@@ -374,13 +365,11 @@ function frame(){
 
   // figure: breathing and an occasional glance
   if (!reduce){
-    const b = Math.sin(t * 1.35);
-    chest.scale.set(1 + b * .012, 1 + b * .01, 1 + b * .018); shoulders.position.y = .38 + b * .006;
     glance.next -= dt;
     if (glance.next <= 0){ const look = Math.random() < .65; glance.ty = look ? (Math.random() - .5) * 1.3 : 0; glance.tp = look ? (Math.random() - .4) * .25 : 0; glance.next = 2.5 + Math.random() * 4; }
     glance.yaw = lerp(glance.yaw, glance.ty, 1 - Math.pow(.04, dt)); glance.pitch = lerp(glance.pitch, glance.tp, 1 - Math.pow(.04, dt));
-    head.rotation.y = glance.yaw; head.rotation.x = glance.pitch; tail.rotation.x = .25 - glance.pitch * .5 + Math.sin(t * 1.35) * .02;
-  }
+    figure.update(t, glance);
+  } else figure.update(0, glance);
 
   // rings: spin up, settle into a slow turn; hover slows them almost to a stop
   updateHover();
