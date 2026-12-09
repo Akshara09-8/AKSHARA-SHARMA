@@ -17,7 +17,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-const VOID = new THREE.Color(0x020306), HORIZON = new THREE.Color(0x111a2a);
+const VOID = new THREE.Color(0x0b1236), HORIZON = new THREE.Color(0x111a2a);
 scene.background = VOID.clone();
 scene.fog = new THREE.Fog(VOID.clone(), 16, 170);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 1200);
@@ -99,6 +99,28 @@ const ripples = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.Shader
 ripples.rotation.x = -Math.PI / 2; ripples.position.y = .01;
 scene.add(ripples);
 
+// navy glow on the floor (the hero background), fades as the world appears
+const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(60, 96), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false,
+  uniforms: { uOpacity: { value: 1 } },
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `
+    varying vec2 vP; uniform float uOpacity;
+    void main(){ float d = length(vP);
+      vec3 inner = vec3(.12,.16,.40), mid = vec3(.10,.14,.36), edge = vec3(.043,.07,.21);
+      vec3 c = mix(inner, mid, smoothstep(0., 9., d)); c = mix(c, edge, smoothstep(9., 30., d));
+      gl_FragColor = vec4(c, uOpacity * (1. - smoothstep(40., 60., d))); }`
+}));
+floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .005; scene.add(floorGlow);
+
+// a low glass stage under the figure with a thin glowing edge
+const stage = new THREE.Mesh(new THREE.CylinderGeometry(3, 3.05, .06, 96), new THREE.MeshBasicMaterial({ color: 0x3550b8, transparent: true, opacity: .08, depthWrite: false }));
+stage.position.y = .03; scene.add(stage);
+const stageEdge = new THREE.Mesh(new THREE.TorusGeometry(3.03, .012, 8, 160), new THREE.MeshBasicMaterial({ color: 0x9cc0ff, toneMapped: false }));
+stageEdge.rotation.x = Math.PI / 2; stageEdge.position.y = .065; scene.add(stageEdge);
+const stageInner = new THREE.Mesh(new THREE.TorusGeometry(1.5, .006, 6, 120), new THREE.MeshBasicMaterial({ color: 0x6f94ff, transparent: true, opacity: .5, toneMapped: false }));
+stageInner.rotation.x = Math.PI / 2; stageInner.position.y = .065; scene.add(stageInner);
+
 // soft contact shadow under the figure
 const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
@@ -126,7 +148,8 @@ const add = (parent, mesh, x, y, z, rz = 0, rx = 0) => { mesh.position.set(x, y,
   add(fig, cap(.07, .08, cloth), s * .1, .06, .04, 0, Math.PI / 2); });              // feet
 add(fig, cap(.16, .12, cloth), 0, .95, 0, Math.PI / 2).scale.set(1, 1, .8);          // hips
 const chest = new THREE.Group(); chest.position.y = 1.05; fig.add(chest);
-add(chest, cap(.175, .3, cloth), 0, .22, 0).scale.set(1.12, 1, .72);                // torso
+{ const prof = [[.0,-.12],[.13,-.12],[.15,-.05],[.135,.05],[.15,.16],[.19,.3],[.2,.36],[.16,.42],[.06,.45],[0,.45]].map(([x, y]) => new THREE.Vector2(x, y));
+  add(chest, new THREE.Mesh(new THREE.LatheGeometry(prof, 40), cloth), 0, 0, 0).scale.set(1.08, 1, .7); }       // torso
 const shoulders = new THREE.Group(); shoulders.position.y = .38; chest.add(shoulders);
 [-1, 1].forEach(s => { const arm = new THREE.Group(); arm.position.set(s * .24, 0, 0); arm.rotation.z = s * .1; shoulders.add(arm);
   add(arm, cap(.058, .26, cloth), 0, -.17, 0); const fore = new THREE.Group(); fore.position.y = -.33; fore.rotation.x = -.08; arm.add(fore);
@@ -138,9 +161,15 @@ add(head, new THREE.Mesh(new THREE.SphereGeometry(.112, 32, 16, 0, Math.PI * 2, 
 const tail = add(head, cap(.05, .16, cloth), 0, .02, -.1, 0, .25); // ponytail
 
 // ================= the rings of screens =================
-const RINGS = [
-  { R: 3.2, y: .7, dir: 1 }, { R: 4.65, y: 1.2, dir: -1 }, { R: 6.1, y: 1.7, dir: 1 }, { R: 7.85, y: 2.25, dir: -1 }];
-const TILT = THREE.MathUtils.degToRad(52);
+// two tightly packed rings, stacked like a stadium; each ring's screens nearly touch
+const TILT = THREE.MathUtils.degToRad(60);
+const COUNTS = [14, 15];
+CASES.forEach((c, i) => { c.ring = i < 14 ? 0 : 1; });
+const RINGS = [];
+{ let R = 5, y = .45;
+  COUNTS.forEach((n, ri) => { const step = Math.PI * 2 / n, w = step * R * .95, h = w / 1.6;
+    RINGS.push({ R, y, n, step, w, h, dir: ri % 2 ? -1 : 1 }); R += h * Math.sin(TILT) + .14; y += h * Math.cos(TILT) + .06; }); }
+const LAST = RINGS[RINGS.length - 1];
 const panels = [], rings = [];
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
@@ -157,10 +186,9 @@ function panelGeo(R, w, h){
 
 function buildRings(){
   RINGS.forEach((cfg, ri) => {
-    const items = CASES.filter(c => c.ring === ri), n = items.length, step = Math.PI * 2 / n;
-    const w = Math.min(step * cfg.R * .62, 3.2), h = w / 1.6;
+    const items = CASES.filter(c => c.ring === ri), { step, w, h } = cfg;
     const group = new THREE.Group(); group.position.y = cfg.y; group.rotation.y = ri * .7; scene.add(group);
-    const ring = { ...cfg, group, h, midY: cfg.y + h * Math.cos(TILT) / 2, cruise: cfg.dir * (reduce ? .02 : .055), boost: reduce ? 0 : cfg.dir * (2.2 - ri * .25), free: 0, panels: [] };
+    const ring = { ...cfg, group, h, midY: cfg.y + h * Math.cos(TILT) / 2, cruise: cfg.dir * (reduce ? .02 : .055), boost: reduce ? 0 : cfg.dir * (2.2 - ri * .3), free: 0, panels: [] };
     const geo = panelGeo(cfg.R, w, h);
     items.forEach((c, k) => {
       const cv = drawScreen(document.createElement('canvas'), c, 640, 400);
@@ -169,7 +197,7 @@ function buildRings(){
       const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0, fog: false, toneMapped: false });
       const pivot = new THREE.Group(); pivot.rotation.y = -k * step; group.add(pivot);
       const mesh = new THREE.Mesh(geo, mat); pivot.add(mesh);
-      mesh.userData = { c, ring, delay: reduce ? 0 : .35 + ri * .28 + k * .07, dim: 1 };
+      mesh.userData = { c, ring, delay: reduce ? 0 : .35 + ri * .3 + k * .06, dim: 1 };
       panels.push(mesh); ring.panels.push(mesh);
     });
     rings.push(ring);
@@ -182,9 +210,9 @@ function resize(){
   W = innerWidth; H = innerHeight;
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.fov = W < H ? 52 : 40; camera.updateProjectionMatrix();
-  const outer = RINGS[3].R + 1.9 * Math.sin(TILT) + 1.2;
+  const outer = LAST.R + LAST.h * Math.sin(TILT) + (W < H ? .5 : .35);
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  topH = outer / (t * Math.min(camera.aspect, 1)) + RINGS[3].y + 1.5;
+  topH = outer / (t * Math.min(camera.aspect, 1)) + LAST.y + LAST.h * Math.cos(TILT);
 }
 addEventListener('resize', resize); resize();
 
@@ -300,12 +328,27 @@ function openAll(){
   grid.onclick = e => { const b = e.target.closest('button'); if (b) openCase(+b.dataset.i); };
   show($('#all')); $('#allClose').focus({ preventScroll: true });
 }
-$('#allBtn').onclick = openAll; $('#allBtn2').onclick = openAll;
+$('#allPill').onclick = openAll; $('#menuAll').onclick = () => { closeMenu(); openAll(); };
+
+// ================= menu =================
+const menuBtn = $('#menuBtn'), menu = $('#menu');
+function closeMenu(){ menu.classList.remove('on'); menuBtn.setAttribute('aria-expanded', 'false'); }
+menuBtn.onclick = e => { e.stopPropagation(); const on = !menu.classList.contains('on'); menu.classList.toggle('on', on); menuBtn.setAttribute('aria-expanded', String(on)); };
+menu.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+document.addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+$('#yr').textContent = new Date().getFullYear();
+$('#toTopLink').onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); };
+
+// ================= résumé: items glide in as they enter =================
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => rio.observe(el));
 
 // ================= main loop =================
 const clock = new THREE.Clock();
 let t0 = 0, glance = { yaw: 0, pitch: 0, ty: 0, tp: 0, next: 3 };
-const hero = $('#hero'), hint = $('#hint'), outro = $('#outro');
+const hero = $('#hero'), hint = $('#hint'), heroLinks = $('#heroLinks'), allPill = $('#allPill'), resume = $('#resume');
 
 function frame(){
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, since = t - t0;
@@ -319,11 +362,15 @@ function frame(){
   sky.position.copy(camera.position);
   scene.fog.color.copy(VOID).lerp(HORIZON, reveal); scene.background.copy(scene.fog.color);
   hemi.intensity = lerp(.12, .7, reveal); rim.intensity = lerp(1.2, 5, reveal); rim2.intensity = 2.2 * reveal; fillLight.intensity = lerp(.25, .9, reveal);
-  top.intensity = lerp(6, 1.5, reveal);
+  top.intensity = lerp(2.5, 1.5, reveal);
   ripples.material.uniforms.uTime.value = t; ripples.material.uniforms.uOpacity.value = lerp(1, .35, reveal);
   dust.material.opacity = .55 * reveal; dust.rotation.y = t * .012; dust.position.y = Math.sin(t * .15) * .4;
   hero.style.opacity = String(1 - smooth(0, .12, progS)); hint.style.opacity = String(1 - smooth(0, .05, progS));
-  outro.classList.toggle('on', progS > .9);
+  heroLinks.style.opacity = hero.style.opacity;
+  const resTop = resume.getBoundingClientRect().top;
+  allPill.classList.toggle('off', resTop < innerHeight * .6);
+  document.body.classList.toggle('solid-top', resTop < 90);
+  floorGlow.material.uniforms.uOpacity.value = 1 - .8 * reveal;
 
   // figure: breathing and an occasional glance
   if (!reduce){
@@ -349,7 +396,7 @@ function frame(){
     }
   }
 
-  renderer.render(scene, camera);
+  if (resTop > 0) renderer.render(scene, camera); // the résumé covers the canvas once it reaches the top
   requestAnimationFrame(frame);
 }
 

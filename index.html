@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akshara Sharma — AI/ML Engineer</title>
 <meta name="description" content="Akshara Sharma — B.Tech CSE at VIT Bhopal and AI/ML Intern at Siemens. Machine learning for understanding human behaviour.">
-<meta name="theme-color" content="#020306">
+<meta name="theme-color" content="#0b1236">
 <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
@@ -15,32 +15,141 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a class="brand" href="#">Akshara Sharma</a>
-  <nav aria-label="Main">
-    <button type="button" id="allBtn">All works</button>
-    <a href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
-    <a href="classic/">Classic site</a>
-  </nav>
+  <a class="brand" href="#"><em>Akshara</em>Sharma</a>
+  <div class="top-r">
+    <a class="talk" href="mailto:akshara.sharma0908@gmail.com">Let’s talk</a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Menu">
+      <a href="#resume">Résumé</a>
+      <button type="button" id="menuAll">All works</button>
+      <a href="resume.pdf" target="_blank" rel="noopener">Download PDF</a>
+      <a href="https://github.com/Akshara09-8" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/akshara-s-024117335/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="classic/">Classic site</a>
+    </nav>
+  </div>
 </header>
 
 <section id="hero" aria-label="Introduction">
-  <h1>I’m Akshara.<br>I teach <em>machines</em> to read <em>people.</em></h1>
-  <p class="sub">B.Tech CSE at VIT Bhopal · AI/ML Intern at Siemens</p>
+  <p class="side side-l">Second-year CSE student at VIT Bhopal, building machine learning that understands human behaviour.</p>
+  <h1>I’m <em>Akshara.</em><br>An <em>AI/ML</em> engineer.</h1>
+  <p class="side side-r">From raw video to models that read gaze, posture and engagement. AI/ML Intern at Siemens, 2026.</p>
 </section>
-<p id="hint" aria-hidden="true">Scroll to enter · drag a ring · click a screen</p>
+<p id="hint" aria-hidden="true">Scroll · drag a ring · click a screen</p>
+<div id="heroLinks" class="hero-links">
+  <a href="https://github.com/Akshara09-8" target="_blank" rel="noopener">→ GitHub</a>
+  <a href="https://www.linkedin.com/in/akshara-s-024117335/" target="_blank" rel="noopener">→ LinkedIn</a>
+</div>
+<button type="button" id="allPill" class="all-pill"><span class="ico" aria-hidden="true"><i></i><i></i><i></i><i></i></span>All works</button>
 
 <div id="track" aria-hidden="true"></div>
 
-<section id="outro" aria-label="Contact">
-  <p class="eyebrow">Open to research &amp; internships</p>
-  <h2>Let’s build something that <em>understands</em> people.</h2>
-  <div class="links">
-    <a href="mailto:akshara.sharma0908@gmail.com">Email</a>
-    <a href="https://github.com/Akshara09-8" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://www.linkedin.com/in/akshara-s-024117335/" target="_blank" rel="noopener">LinkedIn</a>
-    <button type="button" id="allBtn2">All works</button>
+<main id="resume" aria-label="Résumé">
+  <div class="res-wrap">
+    <header class="res-head rv">
+      <p class="kicker">Résumé</p>
+      <h2>Akshara <em>Sharma</em></h2>
+      <p class="res-sub">B.Tech Computer Science Engineering · VIT Bhopal · Open to research &amp; internships</p>
+      <div class="res-links">
+        <a class="pill solid" href="resume.pdf" target="_blank" rel="noopener">Download PDF ↓</a>
+        <a class="pill" href="mailto:akshara.sharma0908@gmail.com">akshara.sharma0908@gmail.com</a>
+        <a class="pill" href="https://github.com/Akshara09-8" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill" href="https://www.linkedin.com/in/akshara-s-024117335/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </header>
+
+    <section class="res-sec">
+      <h3 class="rv">Summary</h3>
+      <ul class="pts">
+        <li class="rv">Second-year B.Tech student in Computer Science and Engineering at VIT Bhopal University.</li>
+        <li class="rv">Interested in how machines can understand human behaviour.</li>
+        <li class="rv">Works mainly in Python; built ActiveLabel to train behaviour-recognition models when expert labels are limited.</li>
+        <li class="rv">Currently learning about AI models that combine images and language.</li>
+        <li class="rv">Keen to contribute to research on data annotation and on teaching machines to read social and nonverbal cues.</li>
+      </ul>
+    </section>
+
+    <section class="res-sec">
+      <h3 class="rv">Experience</h3>
+      <article class="item rv">
+        <div class="when">May 2026 – Jul 2026<span>Nashik, India</span></div>
+        <div>
+          <h4>AI/ML Intern <em>· Siemens Ltd.</em></h4>
+          <ul class="pts">
+            <li>Worked closely with the production team on assembly processes, analysing operator workflows to find where errors and process variation came in.</li>
+            <li>Turned unwritten shop-floor knowledge into structured data by documenting process steps, defects and deviations with engineers and operators.</li>
+            <li>Helped define defect categories and inspection criteria, gaining hands-on experience with expert-defined annotation and consistent labels.</li>
+            <li>Spotted quality and bottleneck issues suited to data-driven, vision-based automation, while working under industrial data-confidentiality rules.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="res-sec">
+      <h3 class="rv">Projects</h3>
+      <article class="item rv">
+        <div class="when">01</div>
+        <div>
+          <h4>ActiveLabel <em>· Behaviour annotation optimisation</em></h4>
+          <p><b>Problem.</b> Behavioural video datasets need expensive expert annotations, which makes large-scale model training hard.</p>
+          <p><b>Solution.</b> An active-learning pipeline comparing random, uncertainty-based and diversity-based sampling to find the most informative 5% of video samples to label, and measuring how each choice affects model accuracy.</p>
+          <ul class="chips"><li>Python</li><li>PyTorch</li><li>Scikit-learn</li><li>OpenCV</li><li>DAiSEE</li><li>Matplotlib</li></ul>
+        </div>
+      </article>
+      <article class="item rv">
+        <div class="when">02</div>
+        <div>
+          <h4>Group Dynamics <em>· Multi-person behaviour analysis</em></h4>
+          <p><b>Problem.</b> Human–robot interaction systems struggle with group-level social dynamics: speaker dominance, disengagement and interpersonal attention.</p>
+          <p><b>Solution.</b> A multi-person behaviour analysis system that uses gaze direction and body orientation to identify dominant speakers and disengaged participants, aimed at socially aware human–robot interaction.</p>
+          <ul class="chips"><li>Python</li><li>OpenCV</li><li>MediaPipe</li><li>Computer Vision</li><li>Machine Learning</li><li>AMI Meeting Corpus</li></ul>
+        </div>
+      </article>
+      <article class="item rv">
+        <div class="when">03</div>
+        <div>
+          <h4>BulkFlight <em>· Group-based flight booking marketplace</em></h4>
+          <p><b>Problem.</b> Fares surge during festivals and peak travel, while airlines may still have unsold seats.</p>
+          <p><b>Solution.</b> A group-booking marketplace that gathers 30–40 passengers flying to the same destination on the same date, negotiates bulk fares with airlines, and passes discounts on through a subscription-based model.</p>
+          <ul class="chips"><li>Next.js</li><li>Node.js</li><li>TypeScript</li><li>PostgreSQL</li><li>Prisma</li><li>REST APIs</li></ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="res-sec">
+      <h3 class="rv">Education</h3>
+      <article class="item rv">
+        <div class="when">Jun 2025 – Jul 2029<span>Bhopal, India</span></div>
+        <div>
+          <h4>Vellore Institute of Technology <em>· Bhopal</em></h4>
+          <p>Bachelor of Technology in Computer Science Engineering · CGPA <b>8.56 / 10.0</b></p>
+          <ul class="chips"><li>Data Structures</li><li>Analysis of Algorithms</li><li>Artificial Intelligence</li><li>Machine Learning</li></ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="res-sec">
+      <h3 class="rv">Skills</h3>
+      <dl class="skills">
+        <div class="rv"><dt>Machine Learning &amp; Vision</dt><dd>ML, Deep Learning, Active Learning, Computer Vision, Gaze &amp; Body-Orientation Estimation, PyTorch, Scikit-learn, OpenCV, MediaPipe</dd></div>
+        <div class="rv"><dt>Behaviour &amp; Video Analysis</dt><dd>Video Data Processing, Behaviour Annotation, Multi-Person Interaction Analysis, DAiSEE, AMI Meeting Corpus</dd></div>
+        <div class="rv"><dt>Data &amp; Experimentation</dt><dd>NumPy, Pandas, Matplotlib, Jupyter, Data Pipelines, Model Evaluation, Git</dd></div>
+        <div class="rv"><dt>Web Development</dt><dd>Next.js, React, Node.js, TypeScript, PostgreSQL, Prisma, REST APIs</dd></div>
+        <div class="rv"><dt>Programming Languages</dt><dd>Python, TypeScript, JavaScript, C++, Java</dd></div>
+        <div class="rv"><dt>Spoken Languages</dt><dd>English — fluent · French — intermediate · German — basic</dd></div>
+      </dl>
+    </section>
+
+    <footer class="res-foot rv">
+      <h3>Let’s build something that <em>understands</em> people.</h3>
+      <div class="res-links">
+        <a class="pill solid" href="mailto:akshara.sharma0908@gmail.com">Let’s talk</a>
+        <a class="pill" href="#" id="toTopLink">Back to the rings ↑</a>
+      </div>
+      <p class="fine">© <span id="yr"></span> Akshara Sharma</p>
+    </footer>
   </div>
-</section>
+</main>
 
 <div id="tip" role="tooltip" aria-hidden="true"><span class="n"></span><b class="t"></b><i class="l"></i></div>
 
@@ -69,7 +178,7 @@
   <ul class="grid" id="grid"></ul>
 </div>
 
-<noscript><p class="nojs">This page needs JavaScript for its 3D scene. <a href="classic/">Open the classic site</a>.</p></noscript>
+<noscript><p class="nojs">The 3D scene needs JavaScript. The résumé is below, or <a href="classic/">open the classic site</a>.</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
