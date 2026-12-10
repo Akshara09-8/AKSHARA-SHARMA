@@ -295,6 +295,8 @@ function fill(i){
   const body = $('#caseBody'); body.innerHTML = '';
   c.body.forEach((t, k) => { const p = document.createElement('p'); p.className = 'fx'; p.textContent = t; p.style.transitionDelay = (.65 + k * .14) + 's'; body.append(p); });
   const tags = $('#caseTags'); tags.innerHTML = c.tags.map(t => `<li>${t}</li>`).join(''); tags.className = 'tags fx'; tags.style.transitionDelay = (.75 + c.body.length * .14) + 's';
+  const links = $('#caseLinks'); links.innerHTML = c.demo ? `<a class="pill solid" href="${c.demo}">Open live demo →</a><a class="pill" href="${c.repo}" target="_blank" rel="noopener">Source code ↗</a>` : '';
+  links.className = 'case-links fx'; links.style.transitionDelay = (.85 + c.body.length * .14) + 's';
   $('#caseCount').textContent = `${c.n} / ${String(CASES.length).padStart(2, '0')}`;
   caseIn.classList.remove('go'); void caseIn.offsetWidth; requestAnimationFrame(() => caseIn.classList.add('go'));
 }

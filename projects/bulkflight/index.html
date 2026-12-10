@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BulkFlight — live demo · Akshara Sharma</title>
+<meta name="description" content="Festival group flights: travellers pool into groups of 30–40 on the same route and date, and the group negotiates a lower fare. Browse the demo pools.">
+<meta name="theme-color" content="#050506">
+<link rel="stylesheet" href="../demo.css">
+<style>
+.filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));align-items:end}
+.pools{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));margin-top:18px}
+.pool{display:grid;gap:12px}
+.route{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.route .arrow{color:var(--dim);font-weight:400}
+.route small{display:block;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px}
+.meta span{padding:3px 9px;border-radius:99px;border:1px solid var(--edge);color:var(--dim)}
+.status{font-weight:600}
+.status.ok{color:var(--good);border-color:rgba(126,226,168,.4)!important}
+.fares{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.fares .now{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.fares s{color:var(--dim)}
+.save{color:var(--good);font-weight:600;font-size:14px}
+.seats{position:relative}
+.seats .bar{height:10px}
+.seats .min{position:absolute;top:-3px;width:2px;height:16px;background:#fff;opacity:.7}
+.seats p{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+.cd{font-variant-numeric:tabular-nums}
+.empty{padding:28px;text-align:center;color:var(--dim)}
+dialog{margin:auto;max-width:560px;width:calc(100% - 32px);background:#0d0f14;color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.steps{list-style:none;counter-reset:s;display:grid;gap:10px;margin-top:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:14px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(143,184,255,.15);color:var(--blue);font-size:12px}
+.how{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.how .n{font-size:13px;color:var(--blue)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../../"><em>Akshara</em> Sharma</a>
+  <nav aria-label="Projects">
+    <a href="../">All demos</a>
+    <a href="../activelabel/">ActiveLabel</a>
+    <a href="../group-pulse/">Group Pulse</a>
+    <a href="./" aria-current="page">BulkFlight</a>
+  </nav>
+</header>
+
+<main id="main">
+  <p class="kicker">Project 03 · Live demo</p>
+  <h1>Bulk<em>Flight</em></h1>
+  <p class="lead">Festival fares surge while airlines still have unsold seats. Travellers going the same way on the same day pool into a group of 30–40, and the group gets a negotiated fare. Search the demo pools below.</p>
+  <div class="links">
+    <a class="pill solid" href="https://github.com/Akshara09-8/FLIGHTBOOKING" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="pill" href="#how">How it works</a>
+  </div>
+  <p class="banner"><span aria-hidden="true">ⓘ</span><span><b>Demo data, browse only.</b> These are the sample pools that ship with the project (demo airline, Diwali / Chhath / Christmas 2027). Joining a pool, payments and sign-in need the full app's database, which is not hosted yet.</span></p>
+
+  <section aria-labelledby="searchH">
+    <h2 id="searchH">Find a pool</h2>
+    <form class="card filters" id="f" style="margin-top:12px" onsubmit="return false">
+      <label class="field">Festival<select id="fest"><option value="">Any festival</option></select></label>
+      <label class="field">From<select id="from"><option value="">Anywhere</option></select></label>
+      <label class="field">To<select id="to"><option value="">Anywhere</option></select></label>
+      <label class="field">Travel date (± 1 day)<input type="date" id="date" min="2027-10-01" max="2027-12-31"></label>
+      <label class="field">Sort by<select id="sort"><option value="save">Biggest saving</option><option value="date">Travel date</option><option value="fill">Nearly full</option></select></label>
+      <button type="reset" class="pill" id="reset">Clear filters</button>
+    </form>
+    <p class="note" id="count" role="status" aria-live="polite" style="margin-top:14px"></p>
+    <div class="pools" id="pools"></div>
+  </section>
+
+  <section aria-labelledby="howH" id="how">
+    <h2 id="howH">How it works</h2>
+    <div class="how" style="margin-top:12px">
+      <div class="card"><p class="n">1 · Search</p><h3>Find your route</h3><p class="note">By route, festival, date (± 1 day) and time of day. Nearby airports and dates are suggested when nothing matches.</p></div>
+      <div class="card"><p class="n">2 · Join</p><h3>Hold a seat</h3><p class="note">A refundable deposit holds the seat for 15 minutes; a full waitlist opens when the pool is full.</p></div>
+      <div class="card"><p class="n">3 · Negotiate</p><h3>Request a group fare</h3><p class="note">Once 30 people join, the airline gets a fare request; quotes are accepted or rejected with a full history.</p></div>
+      <div class="card"><p class="n">4 · Fly</p><h3>Pay the balance, get tickets</h3><p class="note">Balance payment, passenger manifest, PNR and e-ticket upload, with email and WhatsApp updates.</p></div>
+    </div>
+    <p class="note" style="margin-top:12px">Built with Next.js 15, TypeScript, Tailwind CSS, Supabase (Postgres + Auth, row-level security), Zod, Vitest and Playwright.</p>
+  </section>
+</main>
+<footer>Sample data from <a href="https://github.com/Akshara09-8/FLIGHTBOOKING/blob/main/supabase/seed.sql">FLIGHTBOOKING/supabase/seed.sql</a>; “Demo Air” is not a real airline. Built by Akshara Sharma.</footer>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <p class="note" id="dlgSub"></p>
+  <ol class="steps" id="dlgSteps"></ol>
+  <p class="banner" style="margin-top:16px"><span aria-hidden="true">ⓘ</span><span>In this demo you can't join. In the full app you'd pick a plan, pay a refundable deposit and get updates as the pool fills.</span></p>
+  <div class="links"><button class="pill solid" id="dlgClose" type="button">Close</button></div>
+</dialog>
+
+<script>
+// From supabase/seed.sql in the FLIGHTBOOKING repository (fares in paise there; rupees here).
+const AIRPORTS = { DEL:'Delhi', BOM:'Mumbai', BLR:'Bengaluru', MAA:'Chennai', HYD:'Hyderabad', CCU:'Kolkata', PAT:'Patna', LKO:'Lucknow', COK:'Kochi', GOI:'Goa', JAI:'Jaipur', VNS:'Varanasi', GAU:'Guwahati', AMD:'Ahmedabad', PNQ:'Pune' };
+const FESTIVALS = { diwali:'Diwali 2027', chhath:'Chhath Puja 2027', xmas:'Christmas 2027' };
+const POOLS = [
+  ['diwali','DEL','PAT','2027-10-29','evening',  32,'2027-10-08T23:59:00+05:30','min_reached',14800,9450,'DA 401 · 18:40 → 20:25'],
+  ['diwali','BOM','LKO','2027-10-28','morning',  18,'2027-10-07T23:59:00+05:30','open',       12300,8200,'DA 512 · 07:15 → 09:20'],
+  ['xmas',  'BLR','COK','2027-12-23','afternoon', 9,'2027-12-02T23:59:00+05:30','open',        9800,6100,'DA 233 · 13:05 → 14:15'],
+  ['chhath','PAT','DEL','2027-11-07','morning',  22,'2027-10-17T23:59:00+05:30','open',       13500,8900,'DA 402 · 09:30 → 11:20'],
+  ['diwali','BLR','PAT','2027-10-28','evening',  27,'2027-10-07T23:59:00+05:30','open',       16500,10900,''],
+  ['diwali','HYD','VNS','2027-10-27','morning',  12,'2027-10-06T23:59:00+05:30','open',       14200,9300,''],
+  ['diwali','DEL','CCU','2027-10-28','afternoon',35,'2027-10-07T23:59:00+05:30','min_reached',11800,7900,''],
+  ['chhath','BOM','PAT','2027-11-03','morning',  21,'2027-10-13T23:59:00+05:30','open',       15600,10200,''],
+  ['chhath','DEL','GAU','2027-11-04','evening',   6,'2027-10-14T23:59:00+05:30','open',       12900,8800,''],
+  ['xmas',  'DEL','GOI','2027-12-23','morning',  18,'2027-12-02T23:59:00+05:30','open',       13400,9100,''],
+  ['xmas',  'MAA','COK','2027-12-22','evening',   9,'2027-12-01T23:59:00+05:30','open',        7600,5200,''],
+].map(([fest, o, d, date, win, filled, cut, status, market, target, flight], i) => ({ id:i, fest, o, d, date, win, filled, cut:new Date(cut), status, market, target, flight, min:30, max:40 }));
+
+const $ = s => document.querySelector(s), inr = n => '₹' + n.toLocaleString('en-IN');
+const fmtDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+const fill = (sel, entries) => sel.insertAdjacentHTML('beforeend', entries.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''));
+fill($('#fest'), Object.entries(FESTIVALS));
+const used = k => [...new Set(POOLS.map(p => p[k]))].sort().map(c => [c, `${AIRPORTS[c]} (${c})`]);
+fill($('#from'), used('o')); fill($('#to'), used('d'));
+
+function countdown(t){ const ms = t - Date.now(); if (ms <= 0) return 'Closed';
+  if (ms > 30 * 864e5) return 'Joining closes ' + t.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  return d > 0 ? `${d}d ${h}h left to join` : `${h}h ${m}m left to join`; }
+
+function render(){
+  const f = $('#fest').value, o = $('#from').value, d = $('#to').value, dt = $('#date').value, sort = $('#sort').value;
+  let list = POOLS.filter(p => (!f || p.fest === f) && (!o || p.o === o) && (!d || p.d === d) &&
+    (!dt || Math.abs(new Date(p.date) - new Date(dt)) <= 864e5));
+  list.sort(sort === 'date' ? (a, b) => a.date.localeCompare(b.date) : sort === 'fill' ? (a, b) => b.filled - a.filled : (a, b) => (b.market - b.target) - (a.market - a.target));
+  $('#count').textContent = `${list.length} pool${list.length === 1 ? '' : 's'} found`;
+  $('#pools').innerHTML = list.length ? list.map(p => { const save = Math.round((1 - p.target / p.market) * 100), ok = p.status === 'min_reached';
+    return `<article class="card pool" aria-labelledby="p${p.id}">
+      <h3 class="route" id="p${p.id}"><span>${p.o}<small>${AIRPORTS[p.o]}</small></span><span class="arrow" aria-label="to">→</span><span>${p.d}<small>${AIRPORTS[p.d]}</small></span></h3>
+      <div class="meta"><span>${FESTIVALS[p.fest]}</span><span>${fmtDate(p.date)}</span><span>${p.win}</span><span class="status ${ok ? 'ok' : ''}">${ok ? '✓ Group fare unlocked' : 'Open'}</span></div>
+      <div class="fares"><span class="now">${inr(p.target)}</span><s aria-label="usual fare ${inr(p.market)}">${inr(p.market)}</s><span class="save">Save ${save}%</span></div>
+      <div class="seats"><div class="bar" role="progressbar" aria-label="Seats filled" aria-valuemin="0" aria-valuemax="${p.max}" aria-valuenow="${p.filled}" aria-valuetext="${p.filled} of ${p.max} seats, ${Math.max(0, p.min - p.filled)} more needed for the group fare">
+        <span style="width:${p.filled / p.max * 100}%;background:${ok ? 'var(--good)' : 'var(--blue)'}"></span></div><i class="min" style="left:${p.min / p.max * 100}%" aria-hidden="true"></i>
+        <p><span>${p.filled} / ${p.max} seats</span><span>${ok ? `${p.max - p.filled} seats left` : `${p.min - p.filled} more to unlock`}</span></p></div>
+      <div class="meta"><span class="cd" data-cut="${p.cut.toISOString()}">${countdown(p.cut)}</span>${p.flight ? `<span>${p.flight}</span>` : ''}</div>
+      <button type="button" class="pill" data-id="${p.id}">View pool details</button></article>`; }).join('')
+    : '<div class="card empty" style="grid-column:1/-1">No pools match. Try a nearby date or clear a filter.</div>';
+}
+['fest','from','to','date','sort'].forEach(id => $('#' + id).addEventListener('input', render));
+$('#reset').addEventListener('click', () => setTimeout(render));
+setInterval(() => document.querySelectorAll('.cd').forEach(e => e.textContent = countdown(new Date(e.dataset.cut))), 30000);
+
+const dlg = $('#dlg');
+$('#pools').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; const p = POOLS[+b.dataset.id];
+  $('#dlgT').textContent = `${AIRPORTS[p.o]} → ${AIRPORTS[p.d]}`;
+  $('#dlgSub').textContent = `${FESTIVALS[p.fest]} · ${fmtDate(p.date)} · ${p.win}${p.flight ? ' · ' + p.flight : ''}`;
+  const steps = [`Group fare ${inr(p.target)} instead of ${inr(p.market)}: everyone saves ${inr(p.market - p.target)}.`,
+    p.status === 'min_reached' ? `${p.filled} travellers have joined: the 30-person minimum is reached and the fare request can go to the airline.` : `${p.filled} travellers have joined; ${p.min - p.filled} more are needed before the airline is asked for the group fare.`,
+    `Joining closes ${p.cut.toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Kolkata' })} (India time), three weeks before departure.`,
+    `If the pool doesn't fill or you leave before the cut-off, the deposit is refunded.`];
+  $('#dlgSteps').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+  dlg.showModal(); });
+$('#dlgClose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+render();
+</script>
+</body>
+</html>

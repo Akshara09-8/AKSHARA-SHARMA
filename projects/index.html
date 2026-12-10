@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project demos · Akshara Sharma</title>
+<meta name="description" content="Open demos of Akshara Sharma's projects: ActiveLabel, Group Pulse and BulkFlight. No sign-in needed.">
+<meta name="theme-color" content="#050506">
+<link rel="stylesheet" href="demo.css">
+<style>
+.proj{display:grid;gap:10px;text-decoration:none;color:var(--ink);transition:transform .35s var(--glide),border-color .3s}
+.proj:hover{transform:translateY(-4px);border-color:var(--blue)}
+.proj .go{color:var(--blue);font-size:14px;margin-top:auto}
+.proj ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.proj li{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--edge);color:#cfdcff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../"><em>Akshara</em> Sharma</a>
+  <nav aria-label="Projects">
+    <a href="./" aria-current="page">All demos</a>
+    <a href="activelabel/">ActiveLabel</a>
+    <a href="group-pulse/">Group Pulse</a>
+    <a href="bulkflight/">BulkFlight</a>
+  </nav>
+</header>
+<main id="main">
+  <p class="kicker">Project demos</p>
+  <h1>Try the <em>work</em></h1>
+  <p class="lead">Each project's real results and data, open to anyone: no sign-in, no install. The source code for each is on GitHub.</p>
+  <section class="grid g3" aria-label="Projects">
+    <a class="card proj" href="activelabel/">
+      <p class="kicker">01 · Machine learning</p>
+      <h2>ActiveLabel</h2>
+      <p class="note">Which 5% of clips should an expert label? Interactive learning curves for seven sampling strategies on CMU-MOSEI, plus a walkthrough of the labelling app.</p>
+      <ul><li>Python</li><li>scikit-learn</li><li>FastAPI</li><li>React</li></ul>
+      <span class="go">Open demo →</span>
+    </a>
+    <a class="card proj" href="group-pulse/">
+      <p class="kicker">02 · Computer vision</p>
+      <h2>Group Pulse</h2>
+      <p class="note">Dominance, engagement and disengagement in four real AMI meetings, measured from gaze and body orientation alone.</p>
+      <ul><li>Python</li><li>MediaPipe</li><li>OpenCV</li><li>AMI Corpus</li></ul>
+      <span class="go">Open demo →</span>
+    </a>
+    <a class="card proj" href="bulkflight/">
+      <p class="kicker">03 · Full-stack product</p>
+      <h2>BulkFlight</h2>
+      <p class="note">Festival group flights: search demo pools, see the group-fare saving, seats filled and the time left to join.</p>
+      <ul><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>Postgres</li></ul>
+      <span class="go">Open demo →</span>
+    </a>
+  </section>
+</main>
+<footer><a href="../">← Back to the portfolio</a> · <a href="https://github.com/Akshara09-8">GitHub</a></footer>
+</body>
+</html>

@@ -2,17 +2,17 @@
 // kind: label shown on the screen; art: which procedural picture to draw; ring: 0 (inner) .. 3 (outer)
 export const CASES = [
   // ---- ring 0: the main works ----
-  { ring:0, kind:'Project', art:'clips', title:'ActiveLabel', line:'Behaviour annotation optimisation',
+  { ring:0, kind:'Project', art:'clips', title:'ActiveLabel', demo:'projects/activelabel/', repo:'https://github.com/Akshara09-8/ACTIVELABEL', line:'Behaviour annotation optimisation',
     body:['Behavioural video datasets need expensive expert annotations, which makes large-scale model training hard.',
       'ActiveLabel is an active-learning pipeline that compares random, uncertainty-based and diversity-based sampling.',
       'It finds the most informative 5% of video samples to label, and measures how each choice affects model accuracy.'],
     tags:['Python','PyTorch','Scikit-learn','OpenCV','DAiSEE','Matplotlib'] },
-  { ring:0, kind:'Project', art:'graph', title:'Group Dynamics', line:'Multi-person behaviour analysis',
+  { ring:0, kind:'Project', art:'graph', title:'Group Dynamics', demo:'projects/group-pulse/', repo:'https://github.com/Akshara09-8/GROUP-PULSE', line:'Multi-person behaviour analysis',
     body:['Human–robot interaction systems struggle with group-level social dynamics: speaker dominance, disengagement and interpersonal attention.',
       'This system uses gaze direction and body orientation to identify dominant speakers and disengaged participants.',
       'It is aimed at socially aware human–robot interaction.'],
     tags:['Python','OpenCV','MediaPipe','Computer Vision','AMI Meeting Corpus'] },
-  { ring:0, kind:'Project', art:'arcs', title:'BulkFlight', line:'Group-based flight booking marketplace',
+  { ring:0, kind:'Project', art:'arcs', title:'BulkFlight', demo:'projects/bulkflight/', repo:'https://github.com/Akshara09-8/FLIGHTBOOKING', line:'Group-based flight booking marketplace',
     body:['Fares surge during festivals and peak travel, while airlines may still have unsold seats.',
       'BulkFlight gathers 30–40 passengers flying to the same destination on the same date and negotiates bulk fares with airlines.',
       'Discounts are passed on through a subscription-based model.'],

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActiveLabel — live demo · Akshara Sharma</title>
+<meta name="description" content="If an expert can only label 5% of the clips, which 5% should they label? Interactive learning curves from the ActiveLabel experiments.">
+<meta name="theme-color" content="#050506">
+<link rel="stylesheet" href="../demo.css">
+<style>
+.shots{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.toggles button{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--edge);background:none;color:var(--ink);cursor:pointer}
+.toggles button[aria-pressed=false]{opacity:.45}
+.toggles i{width:12px;height:3px;border-radius:2px}
+.finding{font-size:clamp(17px,1.8vw,21px);line-height:1.5}
+.finding b{color:#fff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../../"><em>Akshara</em> Sharma</a>
+  <nav aria-label="Projects">
+    <a href="../">All demos</a>
+    <a href="./" aria-current="page">ActiveLabel</a>
+    <a href="../group-pulse/">Group Pulse</a>
+    <a href="../bulkflight/">BulkFlight</a>
+  </nav>
+</header>
+
+<main id="main">
+  <p class="kicker">Project 01 · Live demo</p>
+  <h1>Active<em>Label</em></h1>
+  <p class="lead">If an expert can only label 5% of the clips, which 5% should they label? ActiveLabel compares picking clips at random, picking the ones the model is least sure about (uncertainty), picking clips that cover the data (diversity), or a mix, and measures model quality against the number of labels.</p>
+  <div class="links">
+    <a class="pill solid" href="https://github.com/Akshara09-8/ACTIVELABEL" target="_blank" rel="noopener">Source code ↗</a>
+    <a class="pill" href="https://github.com/Akshara09-8/ACTIVELABEL/blob/main/docs/report.md" target="_blank" rel="noopener">Full report ↗</a>
+    <a class="pill" href="#app">See the labelling app</a>
+  </div>
+
+  <section aria-labelledby="findH">
+    <h2 id="findH" class="sr">Main finding</h2>
+    <div class="card finding" id="finding"></div>
+  </section>
+
+  <section aria-labelledby="curveH">
+    <div class="sec-head">
+      <div><h2 id="curveH">Learning curves</h2><p class="note" id="curveNote"></p></div>
+      <div class="seg" role="group" aria-label="Dataset" id="setBtns"></div>
+    </div>
+    <div class="card">
+      <svg class="chart" id="curve" viewBox="0 0 900 380" role="img" aria-labelledby="curveDesc"><desc id="curveDesc"></desc></svg>
+      <div class="toggles" id="toggles" role="group" aria-label="Show or hide strategies"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tblH">
+    <h2 id="tblH">At a 5% labelling budget</h2>
+    <p class="note" style="margin-bottom:14px">Macro-F1 (higher is better), mean of <span id="seedN"></span> random seeds. “Labels to reach 90% of ceiling”: how many labels each strategy needed to get within 90% of a model trained on every clip.</p>
+    <div class="card tbl-wrap"><table id="tbl"></table></div>
+  </section>
+
+  <section aria-labelledby="appH" id="app">
+    <h2 id="appH">The labelling app</h2>
+    <p class="note" style="margin-bottom:14px">The winning idea, turned into a working app: annotators label one clip at a time with the keyboard, each finished batch retrains the model and queues the next uncertain clips, and the dashboard draws the learning curve. Recorded from the real app (React + FastAPI + Postgres).</p>
+    <figure class="card">
+      <video controls preload="metadata" playsinline poster="media/dashboard.png">
+        <source src="media/walkthrough.webm" type="video/webm">
+        Your browser can't play this video. <a href="media/walkthrough.webm">Download the walkthrough</a>.
+      </video>
+      <figcaption>Walkthrough: sign in, label a batch, watch the model retrain.</figcaption>
+    </figure>
+    <div class="shots" style="margin-top:14px">
+      <figure><img src="media/label.png" alt="Labelling page: one clip with three sentiment buttons, keyboard hints and a progress counter" loading="lazy"><figcaption>Label — keys 1–3 pick, Enter submits</figcaption></figure>
+      <figure><img src="media/dashboard.png" alt="Dashboard: stat tiles, a learning-curve chart and labels per class" loading="lazy"><figcaption>Dashboard — the learning curve updates each round</figcaption></figure>
+      <figure><img src="media/settings.png" alt="Settings page: sampling strategy, budget, batch size and invite controls" loading="lazy"><figcaption>Settings — strategy, budget, invites (admins)</figcaption></figure>
+      <figure><img src="media/login.png" alt="Sign-in page with magic link and GitHub options" loading="lazy"><figcaption>Sign-in — roles: admin, annotator, guest</figcaption></figure>
+    </div>
+    <p class="banner"><span aria-hidden="true">ⓘ</span><span><b>Why a recording?</b> The live app needs a database and a sign-in server. The results above are the real experiment output from the repository.</span></p>
+  </section>
+</main>
+<footer>Data: CMU-MOSEI sentiment features and a synthetic benchmark, from <a href="https://github.com/Akshara09-8/ACTIVELABEL/tree/main/results">ACTIVELABEL/results</a>. Built by Akshara Sharma.</footer>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+const D = window.AL_DATA, $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const NAMES = { random:'Random', least_confidence:'Uncertainty · least confidence', margin:'Uncertainty · margin', entropy:'Uncertainty · entropy',
+  kmeans:'Diversity · k-means', coreset:'Diversity · core-set', hybrid:'Hybrid · uncertain, then spread out' };
+const ORDER = Object.keys(NAMES);
+const COL = { random:'#e9eef7', least_confidence:'var(--s1)', margin:'var(--s6)', entropy:'var(--s5)', kmeans:'var(--s2)', coreset:'var(--s7)', hybrid:'var(--s3)' };
+let cur = 0; const on = Object.fromEntries(ORDER.map(k => [k, true]));
+const el = (tag, a = {}, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p?.append(e); return e; };
+const tip = $('#tip');
+const showTip = (h, x, y) => { tip.innerHTML = h; tip.classList.add('on'); const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(x + 14, innerWidth - r.width - 8) + 'px'; tip.style.top = Math.max(8, y - r.height - 10) + 'px'; };
+const hideTip = () => tip.classList.remove('on');
+const f3 = v => v.toFixed(3);
+
+$('#setBtns').innerHTML = D.map((d, i) => `<button type="button" data-i="${i}" aria-pressed="${i===0}">${d.label.replace('CMU-MOSEI · ','MOSEI ')}</button>`).join('');
+$('#setBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i;
+  [...$('#setBtns').children].forEach(x => x.setAttribute('aria-pressed', x === b)); render(); };
+$('#toggles').innerHTML = ORDER.map(k => `<button type="button" data-k="${k}" aria-pressed="true"><i style="background:${COL[k]}"></i>${NAMES[k]}</button>`).join('');
+$('#toggles').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; on[k] = !on[k]; b.setAttribute('aria-pressed', on[k]); drawCurve(); };
+
+function render(){
+  const d = D[cur], rnd = d.summary.find(r => r.strategy === 'random');
+  const best = [...d.summary].sort((a, b) => b.f1_at_5pct - a.f1_at_5pct)[0];
+  const n5 = best.n_at_5pct, gain = best.f1_at_5pct - rnd.f1_at_5pct;
+  $('#finding').innerHTML = gain > 0.005
+    ? `On <b>${d.label}</b>, with ${n5.toLocaleString()} labels (5% of ${d.pool.toLocaleString()} clips), <b>${NAMES[best.strategy]}</b> reaches macro-F1 <b>${f3(best.f1_at_5pct)}</b>, against ${f3(rnd.f1_at_5pct)} for random picking (<span class="up">+${f3(gain)}</span>). Training on every clip reaches ${f3(d.ceiling)}.`
+    : `On <b>${d.label}</b>, no strategy clearly beats random picking at a 5% budget (random: macro-F1 <b>${f3(rnd.f1_at_5pct)}</b>). With facial features alone, the model's uncertainty is mostly noise. Training on every clip reaches ${f3(d.ceiling)}.`;
+  $('#curveNote').textContent = `${d.label}: pool of ${d.pool.toLocaleString()} clips, test set ${d.test.toLocaleString()}, mean of ${d.seeds} seeds.`;
+  $('#seedN').textContent = d.seeds;
+  const rows = ORDER.map(k => d.summary.find(r => r.strategy === k)).filter(Boolean);
+  const top = Math.max(...rows.map(r => r.f1_at_5pct));
+  $('#tbl').innerHTML = `<caption class="sr">Results at a 5% budget on ${d.label}</caption><thead><tr><th scope="col">Strategy</th><th scope="col" class="num">Macro-F1 at 5%</th><th scope="col" class="num">vs random</th><th scope="col" class="num">Area under curve</th><th scope="col" class="num">Labels to reach 90% of ceiling</th></tr></thead><tbody>` +
+    rows.map(r => { const dv = r.f1_at_5pct - rnd.f1_at_5pct;
+      return `<tr class="${r.f1_at_5pct === top ? 'best' : ''}"><th scope="row" style="font-weight:500"><i class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${COL[r.strategy]}"></i>${NAMES[r.strategy]}</th>
+      <td class="num">${f3(r.f1_at_5pct)} <span class="note">± ${f3(r.f1_at_5pct_std)}</span></td>
+      <td class="num ${r.strategy === 'random' ? '' : dv > 0 ? 'up' : 'down'}">${r.strategy === 'random' ? '—' : (dv > 0 ? '+' : '') + f3(dv)}</td>
+      <td class="num">${f3(r.aulc)}</td><td class="num">${r.n_to_90pct_ceiling ? Math.round(r.n_to_90pct_ceiling).toLocaleString() : 'not reached'}</td></tr>`; }).join('') +
+    `<tr><th scope="row" style="font-weight:500;color:var(--dim)">All labels (ceiling)</th><td class="num">${f3(d.ceiling)}</td><td></td><td></td><td class="num">${d.pool.toLocaleString()}</td></tr></tbody>`;
+  drawCurve();
+}
+
+function drawCurve(){
+  const d = D[cur], svg = $('#curve'); [...svg.querySelectorAll(':not(desc)')].forEach(n => n.remove());
+  const keys = ORDER.filter(k => d.curves[k] && on[k]);
+  const all = Object.values(d.curves).flat(), xs = all.map(p => p[0]);
+  const xMax = Math.max(...xs), yMin = Math.floor(Math.min(...all.map(p => p[1])) * 20) / 20, yMax = Math.ceil(d.ceiling * 20 + .5) / 20;
+  const L = 52, R = 880, T = 14, B = 330, x = n => L + n / xMax * (R - L), y = v => B - (v - yMin) / (yMax - yMin) * (B - T);
+  const g = el('g', { class: 'grid' }, svg);
+  for (let v = yMin; v <= yMax + 1e-9; v += .05){ el('line', { x1: L, x2: R, y1: y(v), y2: y(v) }, g); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg).textContent = v.toFixed(2); }
+  const xt = [...new Set(xs)].sort((a, b) => a - b), step = Math.ceil(xt.length / 8);
+  xt.filter((_, i) => i % step === step - 1 || i === 0).forEach(n => el('text', { x: x(n), y: B + 20, 'text-anchor': 'middle' }, svg).textContent = n.toLocaleString());
+  el('text', { x: (L + R) / 2, y: B + 42, 'text-anchor': 'middle' }, svg).textContent = 'Clips labelled';
+  el('text', { x: 14, y: (T + B) / 2, 'text-anchor': 'middle', transform: `rotate(-90 14 ${(T + B) / 2})` }, svg).textContent = 'Macro-F1';
+  el('line', { x1: L, x2: R, y1: y(d.ceiling), y2: y(d.ceiling), stroke: 'var(--good)', 'stroke-dasharray': '6 5', opacity: .7 }, svg);
+  el('text', { x: R, y: y(d.ceiling) - 6, 'text-anchor': 'end', fill: 'var(--good)' }, svg).textContent = `All labels: ${f3(d.ceiling)}`;
+  const n5 = d.summary[0].n_at_5pct;
+  el('line', { x1: x(n5), x2: x(n5), y1: T, y2: B, stroke: 'rgba(255,255,255,.25)', 'stroke-dasharray': '2 4' }, svg);
+  el('text', { x: x(n5) + 5, y: T + 10 }, svg).textContent = '5% budget';
+  el('line', { x1: L, x2: R, y1: B, y2: B, class: 'axis' }, svg);
+  keys.forEach(k => { const pts = d.curves[k];
+    el('path', { d: 'M' + pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L'), fill: 'none', stroke: COL[k], 'stroke-width': k === 'random' ? 2.5 : 2, 'stroke-dasharray': k === 'random' ? '7 4' : '', 'stroke-linejoin': 'round' }, svg);
+    pts.forEach(p => el('circle', { cx: x(p[0]), cy: y(p[1]), r: 2.5, fill: COL[k] }, svg)); });
+  const hair = el('line', { y1: T, y2: B, stroke: 'rgba(255,255,255,.35)', visibility: 'hidden' }, svg);
+  const hit = el('rect', { x: L, y: T, width: R - L, height: B - T, fill: 'transparent', tabindex: 0, 'aria-label': 'Chart values; use left and right arrows to step through label counts' }, svg);
+  let idx = 0;
+  const at = (i, cx, cy) => { idx = Math.max(0, Math.min(xt.length - 1, i)); const n = xt[idx];
+    hair.setAttribute('x1', x(n)); hair.setAttribute('x2', x(n)); hair.setAttribute('visibility', 'visible');
+    const rows = keys.map(k => [k, d.curves[k].find(p => p[0] === n)]).filter(r => r[1]).sort((a, b) => b[1][1] - a[1][1]);
+    showTip(`<b>${n.toLocaleString()} labels</b> (${(n / d.pool * 100).toFixed(1)}%)<br>` + rows.map(([k, p]) => `<span style="color:${COL[k]}">●</span> ${NAMES[k]}: ${f3(p[1])}`).join('<br>'), cx, cy); };
+  hit.onpointermove = e => { const r = svg.getBoundingClientRect(), n = ((e.clientX - r.left) / r.width * 900 - L) / (R - L) * xMax;
+    let best = 0; xt.forEach((v, i) => { if (Math.abs(v - n) < Math.abs(xt[best] - n)) best = i; }); at(best, e.clientX, e.clientY); };
+  hit.onpointerleave = hit.onblur = () => { hideTip(); hair.setAttribute('visibility', 'hidden'); };
+  hit.onkeydown = e => { if (!['ArrowLeft','ArrowRight'].includes(e.key)) return; e.preventDefault(); const r = svg.getBoundingClientRect();
+    at(idx + (e.key === 'ArrowRight' ? 1 : -1), r.left + x(xt[idx]) / 900 * r.width, r.top + 60); };
+  svg.querySelector('desc').textContent = `Macro-F1 against number of labelled clips on ${d.label}. At 5% budget: ` +
+    ORDER.map(k => d.summary.find(r => r.strategy === k)).filter(Boolean).map(r => `${NAMES[r.strategy]} ${f3(r.f1_at_5pct)}`).join(', ') + `. Ceiling ${f3(d.ceiling)}.`;
+}
+render();
+</script>
+</body>
+</html>
