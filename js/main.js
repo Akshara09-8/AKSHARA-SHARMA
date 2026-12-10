@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CASES } from './cases.js';
+import { CASES, TAG_CODE } from './cases.js';
 import { drawScreen } from './screens.js';
 import { buildFigure } from './figure.js';
 import { RoomEnvironment } from '../vendor/addons/RoomEnvironment.js';
@@ -294,8 +294,15 @@ function fill(i){
   const line = $('#caseLine'); line.textContent = c.line; line.className = 'line fx'; line.style.transitionDelay = (.4 + c.title.split(' ').length * .06) + 's';
   const body = $('#caseBody'); body.innerHTML = '';
   c.body.forEach((t, k) => { const p = document.createElement('p'); p.className = 'fx'; p.textContent = t; p.style.transitionDelay = (.65 + k * .14) + 's'; body.append(p); });
-  const tags = $('#caseTags'); tags.innerHTML = c.tags.map(t => `<li>${t}</li>`).join(''); tags.className = 'tags fx'; tags.style.transitionDelay = (.75 + c.body.length * .14) + 's';
-  const links = $('#caseLinks'); links.innerHTML = c.demo ? `<a class="pill solid" href="${c.demo}">Open live demo →</a><a class="pill" href="${c.repo}" target="_blank" rel="noopener">Source code ↗</a>` : '';
+  const code = TAG_CODE[c.title] || {};
+  const tags = $('#caseTags'); tags.innerHTML = c.tags.map(t => {
+    const path = code[t];
+    if (path) { const kind = /\.[a-z]+$/.test(path) ? 'blob' : 'tree';
+      return `<li><a class="tag-link" href="${c.repo}/${kind}/main/${path}" target="_blank" rel="noopener" title="See where ${t} is used: ${path}">${t}<span aria-hidden="true"> ↗</span><span class="sr">, see the code (opens GitHub)</span></a></li>`; }
+    const j = CASES.findIndex(k => k.title === t && k !== c);
+    if (j >= 0) return `<li><button type="button" class="tag-link" data-case="${j}" title="Open ${t}">${t}<span aria-hidden="true"> →</span></button></li>`;
+    return `<li>${t}</li>`; }).join(''); tags.className = 'tags fx'; tags.style.transitionDelay = (.75 + c.body.length * .14) + 's';
+  const links = $('#caseLinks'); links.innerHTML = c.demo ? `<a class="pill solid" href="${c.demo}">Open live demo →</a><a class="pill" href="${c.repo}" target="_blank" rel="noopener">Source code ↗</a><a class="pill" href="${c.repo}#readme" target="_blank" rel="noopener">README ↗</a>` : '';
   links.className = 'case-links fx'; links.style.transitionDelay = (.85 + c.body.length * .14) + 's';
   $('#caseCount').textContent = `${c.n} / ${String(CASES.length).padStart(2, '0')}`;
   caseIn.classList.remove('go'); void caseIn.offsetWidth; requestAnimationFrame(() => caseIn.classList.add('go'));
@@ -303,6 +310,7 @@ function fill(i){
 function show(el){ el.hidden = false; overlayOpen = true; tip.classList.remove('on'); hovered = null; document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => el.classList.add('on')); }
 function hide(el){ el.classList.remove('on'); setTimeout(() => { el.hidden = true; }, 450); }
+$('#caseTags').addEventListener('click', e => { const b = e.target.closest('button[data-case]'); if (b) fill(+b.dataset.case); });
 function openCase(i){ lastFocus = document.activeElement; if (!$('#all').hidden) hide($('#all')); fill(i); show(caseEl); $('#caseClose').focus({ preventScroll: true }); }
 function closeAll(){ hide(caseEl); hide($('#all')); overlayOpen = false; document.body.style.overflow = ''; lastFocus?.focus?.({ preventScroll: true }); }
 const step = d => fill((current + d + CASES.length) % CASES.length);

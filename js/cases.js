@@ -16,7 +16,7 @@ export const CASES = [
     body:['Fares surge during festivals and peak travel, while airlines may still have unsold seats.',
       'BulkFlight gathers 30–40 passengers flying to the same destination on the same date and negotiates bulk fares with airlines.',
       'Discounts are passed on through a subscription-based model.'],
-    tags:['Next.js','Node.js','TypeScript','PostgreSQL','Prisma','REST APIs'] },
+    tags:['Next.js','TypeScript','Supabase','PostgreSQL','Tailwind CSS','Vitest','Playwright'] },
   { ring:0, kind:'Experience', art:'line', title:'Siemens Ltd.', line:'AI/ML Intern · Nashik · May–Jul 2026',
     body:['Worked closely with the production team on assembly processes, analysing operator workflows to find where errors and process variation came in.',
       'Turned unwritten shop-floor knowledge into structured data, and helped define defect categories and inspection criteria.',
@@ -70,7 +70,7 @@ export const CASES = [
     body:['NumPy, Pandas, Matplotlib, Jupyter.','Data Pipelines, Model Evaluation, Git.'],
     tags:['NumPy','Pandas','Matplotlib','Jupyter','Git'] },
   { ring:2, kind:'Skills', art:'window', title:'Web Development', line:'Full-stack web',
-    body:['Next.js, React, Node.js, TypeScript, PostgreSQL, Prisma, REST APIs.','Used to build BulkFlight.'],
+    body:['Next.js, React, Node.js, TypeScript, PostgreSQL, Prisma, REST APIs.','BulkFlight is built with Next.js, TypeScript and Supabase (PostgreSQL).'],
     tags:['Next.js','React','Node.js','TypeScript','PostgreSQL','Prisma'] },
   { ring:2, kind:'Skills', art:'code', title:'Languages', line:'Programming languages',
     body:['Python, TypeScript, JavaScript, C++, Java.','Works mainly in Python.'],
@@ -93,8 +93,8 @@ export const CASES = [
     body:['Used in ActiveLabel for sampling and evaluation.'], tags:['ActiveLabel'] },
   { ring:3, kind:'Tool', art:'window', title:'Next.js', line:'Web framework',
     body:['Used to build the BulkFlight marketplace.'], tags:['BulkFlight'] },
-  { ring:3, kind:'Tool', art:'blocks', title:'PostgreSQL + Prisma', line:'Data layer',
-    body:['Database and ORM behind BulkFlight.'], tags:['BulkFlight'] },
+  { ring:3, kind:'Tool', art:'blocks', title:'PostgreSQL + Supabase', line:'Data layer',
+    body:['Database, sign-in and row-level security behind BulkFlight.'], tags:['BulkFlight'] },
   { ring:3, kind:'Coursework', art:'grid', title:'Algorithms', line:'Data Structures · Analysis of Algorithms',
     body:['Coursework at VIT Bhopal: Data Structures and Analysis of Algorithms.'], tags:['VIT Bhopal'] },
   { ring:3, kind:'Coursework', art:'eye', title:'AI & ML', line:'Artificial Intelligence · Machine Learning',
@@ -107,4 +107,11 @@ export const CASES = [
       'GitHub: github.com/Akshara09-8 · LinkedIn: in/akshara-s-024117335'],
     tags:['Research','Internships'] },
 ];
+// Tags that point at real code: tag -> path inside that project's repository.
+export const TAG_CODE = {
+  ActiveLabel: { Python:'al_core', 'Scikit-learn':'al_core/model.py', Matplotlib:'experiments/plot.py' },
+  'Group Dynamics': { Python:'pipeline/grouppulse', OpenCV:'pipeline/grouppulse/data/video.py', MediaPipe:'pipeline/grouppulse/perception/headpose.py',
+    'Computer Vision':'pipeline/grouppulse/perception', 'Machine Learning':'pipeline/grouppulse/perception/calibrate.py', 'AMI Meeting Corpus':'pipeline/grouppulse/data/ami_download.py' },
+  BulkFlight: { 'Next.js':'src/app', TypeScript:'src', Supabase:'supabase/migrations', PostgreSQL:'supabase/migrations', 'Tailwind CSS':'tailwind.config.ts', Vitest:'tests', Playwright:'e2e' },
+};
 CASES.forEach((c,i)=>{ c.n = String(i+1).padStart(2,'0'); c.i = i; });
